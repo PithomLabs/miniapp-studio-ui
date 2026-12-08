@@ -1,0 +1,34 @@
+version: '3'
+
+tasks:
+  check:
+    desc: Format check, vet, and build
+    cmds:
+      - test -z "$(gofmt -l .)"
+      - go vet ./...
+      - go build ./...
+
+  test:
+    desc: Unit suite (live pg leg skips without TEST_PG_DSN)
+    cmds:
+      - go test ./...
+
+  test:live:
+    desc: Full suite with live leg on a disposable local PG18
+    cmds:
+      - sh scripts/test-live.sh
+
+  run:
+    desc: Serve the workspace (needs STUDIO_UI_DATABASE_URL)
+    cmds:
+      - go run ./cmd/studio-ui
+
+  ui:session-mint:
+    desc: Mint one operator session (OWNER TERMINAL ONLY; never in CI/agents; bare — identity and DSN resolve from established files)
+    cmds:
+      - go run ./cmd/session-mint {{.CLI_ARGS}}
+
+  gate:integration:
+    desc: Read-only integration acceptance gate (OWNER TERMINAL ONLY)
+    cmds:
+      - go run ./cmd/gate
